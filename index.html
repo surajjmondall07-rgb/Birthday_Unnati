@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Happy Birthday — Unnati</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&family=Sacramento&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --bg-a:#FFF7FB;
+    --bg-b:#FFFDF5;
+    --accent:#ff6b81;
+    --accent-2:#ffb86b;
+    --muted:#71717a;
+    --card: rgba(255,255,255,0.96);
+  }
+
+  *{box-sizing:border-box}
+
+  body{
+    margin:0;
+    min-height:100vh;
+    font-family:'Poppins',sans-serif;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:
+      radial-gradient(900px 360px at 10% 10%, rgba(255,235,245,0.6), transparent 8%),
+      linear-gradient(135deg,var(--bg-a),var(--bg-b));
+    color:#222;
+  }
+
+  .stage{
+    width:100%;
+    max-width:920px;
+    padding:32px;
+    text-align:center;
+  }
+
+  h1{
+    margin:0;
+    font-family:'Sacramento',cursive;
+    font-size:3rem;
+    background:linear-gradient(90deg,var(--accent),var(--accent-2));
+    -webkit-background-clip:text;
+    color:transparent;
+  }
+
+  .date{ margin-top:8px; color:var(--muted); font-weight:600; }
+
+  .card{
+    margin-top:18px;
+    background:var(--card);
+    padding:26px;
+    border-radius:16px;
+    box-shadow:0 20px 48px rgba(15,12,20,0.08);
+  }
+
+  .portrait{
+    width:230px;
+    height:230px;
+    border-radius:50%;
+    overflow:hidden;
+    border:10px solid white;
+    background:#fff7f2;
+    box-shadow:0 18px 46px rgba(30,20,30,0.10);
+    margin:auto;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+
+  .portrait img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    display:none;
+  }
+
+  .img-placeholder{
+    color:#999;
+    font-weight:700;
+    font-size:0.9rem;
+    text-align:center;
+  }
+
+  .caption{ margin-top:10px; font-weight:700; font-size:1.1rem; }
+
+  .btn{
+    margin-top:18px;
+    background:linear-gradient(90deg,var(--accent),var(--accent-2));
+    color:white;
+    border:none;
+    padding:12px 28px;
+    border-radius:50px;
+    cursor:pointer;
+    font-weight:700;
+  }
+
+  .btn-small{
+    margin-top:10px;
+    background:white;
+    color:var(--accent);
+    border:2px solid rgba(0,0,0,0.1);
+    padding:8px 18px;
+    border-radius:50px;
+    cursor:pointer;
+    font-weight:600;
+  }
+
+  .modal{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,0.45);
+    opacity:0;
+    pointer-events:none;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    transition:0.2s;
+  }
+  .modal.show{ opacity:1; pointer-events:auto; }
+
+  .modal-card{
+    width:90%;
+    max-width:720px;
+    background:white;
+    padding:20px;
+    border-radius:14px;
+    box-shadow:0 40px 100px rgba(0,0,0,0.3);
+  }
+
+  .close{
+    float:right;
+    border:none;
+    padding:8px 12px;
+    border-radius:8px;
+    background:#eee;
+    cursor:pointer;
+  }
+
+  .letter{
+    margin-top:20px;
+    white-space:pre-wrap;
+    line-height:1.7;
+    font-size:1rem;
+  }
+
+  /* confetti */
+  .confetti-piece{
+    position:fixed;
+    width:10px;
+    height:14px;
+    opacity:0.96;
+    z-index:200;
+  }
+</style>
+</head>
+<body>
+
+<div class="stage">
+  <h1>Happy Birthday</h1>
+  <div class="date">18th December</div>
+
+  <div class="card">
+    <div class="portrait">
+      <img id="profileImg">
+      <div id="imgPlaceholder" class="img-placeholder">Image not found<br>Rename file to <b>unnati.jpg</b></div>
+    </div>
+
+    <button class="btn-small" id="chooseBtn">Choose Photo</button>
+    <input type="file" id="fileInput" accept="image/*" style="display:none">
+
+    <div class="caption">Dear Unnati</div>
+
+    <button class="btn" id="openBtn">Click Here</button>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal" id="modal">
+  <div class="modal-card">
+    <button class="close" id="closeBtn">X</button>
+
+<div class="letter" id="typed"></div>
+  </div>
+</div>
+
+<script>
+/* Letter text */
+const fullText = `Happy Birthday Unnati 💕 19 saal ki hogyi ha tu woww 😭 tujhe mai kabse dekhte hue aara hu jab tu 7th mei thi and tabhi u were 12 CRAZY RIGHT !! 7 saal + ki dosti and 3 saal + ka pyaar 🥺 Boht he jaldi nikal raha hai time tere sath LITERALLY!!!
+
+Thankyou for being with me everytime and everywhere. I have put a little effort to make your day special 😜 I hope you liked it. (Hehe) Tune kaha tha ki yea bday tera worst jayega par i am trying my hard ki accha jaye.... ✨❤️
+
+Happy Birthday my love , my bestfriend, my everything... 🫂😘
+- Suraj ♾️`;
+
+/* Typing effect */
+function typeText(el, text, speed=20){
+  el.textContent = "";
+  let i = 0;
+  function step(){
+    if(i <= text.length){
+      el.textContent = text.slice(0, i);
+      i++;
+      setTimeout(step, speed);
+    }
+  }
+  step();
+}
+
+/* Confetti */
+function launchConfetti(count=40){
+  const colors = ['#ff6b81','#ffd166','#7bd389','#90d1ff','#f7a1ff'];
+  for(let i=0;i<count;i++){
+    let c = document.createElement('div');
+    c.className = "confetti-piece";
+    c.style.background = colors[Math.floor(Math.random()*colors.length)];
+    const startX = window.innerWidth/2 + (Math.random()-0.5)*300;
+    const startY = 80;
+    c.style.left = startX + 'px';
+    c.style.top = startY + 'px';
+    document.body.appendChild(c);
+    const fallX = startX + (Math.random()-0.5)*500;
+    const fallY = window.innerHeight + 100;
+    const rot = (Math.random()>0.5?720:-720);
+    const duration = 2000 + Math.random()*1000;
+    const start = performance.now();
+    function anim(t){
+      const progress = (t - start) / duration;
+      if(progress >= 1){ c.remove(); return; }
+      const eased = 1 - Math.pow(1-progress, 3);
+      c.style.left = startX + (fallX-startX)*eased + 'px';
+      c.style.top = startY + (fallY-startY)*eased + 'px';
+      c.style.transform = 'rotate(' + rot*eased + 'deg)';
+      requestAnimationFrame(anim);
+    }
+    requestAnimationFrame(anim);
+  }
+}
+
+/* Modal control */
+const modal = document.getElementById("modal");
+document.getElementById("openBtn").onclick = ()=>{
+  modal.classList.add("show");
+  launchConfetti();
+  typeText(document.getElementById("typed"), fullText);
+};
+document.getElementById("closeBtn").onclick = ()=> modal.classList.remove("show");
+modal.onclick = e => { if(e.target === modal) modal.classList.remove("show"); };
+
+/* Auto-load image (unnati.jpg) */
+const img = document.getElementById("profileImg");
+const placeholder = document.getElementById("imgPlaceholder");
+const files = ["unnati.jpg","unnati.jpeg","unnati.png","unnati.JPG"];
+
+(function loadNext(i=0){
+  if(i >= files.length){
+    img.style.display="none";
+    placeholder.style.display="block";
+    return;
+  }
+  img.src = files[i];
+  img.onload = ()=>{ img.style.display="block"; placeholder.style.display="none"; };
+  img.onerror = ()=> loadNext(i+1);
+})();
+
+/* Choose Photo feature */
+document.getElementById("chooseBtn").onclick = ()=> document.getElementById("fileInput").click();
+document.getElementById("fileInput").onchange = e=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  const url = URL.createObjectURL(file);
+  img.src = url;
+  img.style.display="block";
+  placeholder.style.display="none";
+};
+</script>
+
+</body>
+</html>
